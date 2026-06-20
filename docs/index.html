@@ -49,7 +49,7 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Tamanho Amostral (N) <span class="text-[10px] font-normal text-stone-500">(1-2000)</span></label>
+                        <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Tamanho Amostral <span class="text-[10px] font-normal text-stone-500">(1-2000)</span></label>
                         <input type="number" id="paramN" value="1000" min="1" max="2000" class="w-full rounded-md border-[#ded5c4] bg-[#fdfcfb] shadow-sm p-2 border focus:border-stone-500 focus:ring-stone-500 font-mono text-sm">
                     </div>
                 </div>
@@ -75,11 +75,11 @@
                     <h3 class="text-xs font-bold text-stone-600 uppercase tracking-wider mb-1">Binomial B(n, p)</h3>
                     <div class="flex gap-4">
                         <div class="flex-1">
-                            <label class="block text-xs text-stone-500">Ensaios (n) <span class="text-[10px] font-normal text-stone-400">(1 - 2000)</span></label>
+                            <label class="block text-xs text-stone-500">Ensaios<span class="text-[10px] font-normal text-stone-400">(1 - 2000)</span></label>
                             <input type="number" id="binN" value="20" min="1" max="2000" class="w-full mt-1 rounded border border-[#ded5c4] bg-[#fdfcfb] p-2 font-mono text-sm focus:border-stone-500 focus:ring-stone-500">
                         </div>
                         <div class="flex-1">
-                            <label class="block text-xs text-stone-500">Prob. de Sucesso (p)</label>
+                            <label class="block text-xs text-stone-500">Prob. de Sucesso</label>
                             <input type="number" id="binP" value="0.5" step="0.05" min="0" max="1" class="w-full mt-1 rounded border border-[#ded5c4] bg-[#fdfcfb] p-2 font-mono text-sm focus:border-stone-500 focus:ring-stone-500">
                         </div>
                     </div>
@@ -87,7 +87,7 @@
 
                 <!-- Parâmetros Exponencial -->
                 <div id="params-exponential" class="param-group flex-col w-full gap-4">
-                    <h3 class="text-xs font-bold text-stone-600 uppercase tracking-wider mb-1">Exponencial Exp(λ)</h3>
+                    <h3 class="text-xs font-bold text-stone-600 uppercase tracking-wider mb-1">Exponencial</h3>
                     <div class="flex-1 w-1/2">
                         <label class="block text-xs text-stone-500">Taxa (λ) <span class="text-[10px] font-normal text-stone-400">(0.1 - 10)</span></label>
                         <input type="number" id="expLambda" value="1.0" step="0.1" min="0.1" max="10" class="w-full mt-1 rounded border border-[#ded5c4] bg-[#fdfcfb] p-2 font-mono text-sm focus:border-stone-500 focus:ring-stone-500">
@@ -96,7 +96,7 @@
 
                 <!-- Parâmetros Uniforme -->
                 <div id="params-uniform" class="param-group flex-col w-full gap-4">
-                    <h3 class="text-xs font-bold text-stone-600 uppercase tracking-wider mb-1">Uniforme U(a, b)</h3>
+                    <h3 class="text-xs font-bold text-stone-600 uppercase tracking-wider mb-1">Uniforme</h3>
                     <div class="flex gap-4">
                         <div class="flex-1">
                             <label class="block text-xs text-stone-500">Mínimo (a)</label>
@@ -111,9 +111,9 @@
 
                 <!-- Parâmetros Geométrica -->
                 <div id="params-geometric" class="param-group flex-col w-full gap-4">
-                    <h3 class="text-xs font-bold text-stone-600 uppercase tracking-wider mb-1">Geométrica Geo(p)</h3>
+                    <h3 class="text-xs font-bold text-stone-600 uppercase tracking-wider mb-1">Geométrica</h3>
                     <div class="flex-1 w-1/2">
-                        <label class="block text-xs text-stone-500">Prob. de Sucesso (p) <span class="text-[10px] font-normal text-stone-400">(0.01 - 1)</span></label>
+                        <label class="block text-xs text-stone-500">Prob. de Sucesso<span class="text-[10px] font-normal text-stone-400">(0.01 - 1)</span></label>
                         <input type="number" id="geoP" value="0.3" step="0.05" min="0.01" max="1" class="w-full mt-1 rounded border border-[#ded5c4] bg-[#fdfcfb] p-2 font-mono text-sm focus:border-stone-500 focus:ring-stone-500">
                     </div>
                 </div>
@@ -122,19 +122,42 @@
         </div>
 
         <!-- Container do Gráfico Principal -->
-        <div class="canvas-container border border-[#e5ded0] rounded-lg bg-[#faf8f5] p-2 mb-6">
-            <canvas id="myChart"></canvas>
+        <div class="mb-6 w-full">
+            <div id="mainChartStats" class="flex flex-wrap gap-2 text-[10px] sm:text-xs bg-[#fdfcfb] p-3 rounded-t-lg border border-b-0 border-[#e5ded0] font-mono text-stone-600 justify-between">
+                <div class="flex gap-4">
+                    <div><span class="font-bold text-stone-800">Média Amostral:</span> <span id="statSampleMean">-</span></div>
+                    <div><span class="font-bold text-stone-800">D.P. Amostral:</span> <span id="statSampleSD">-</span></div>
+                </div>
+                <div class="hidden sm:block text-stone-300">|</div>
+                <div class="flex gap-4">
+                    <div><span class="font-bold text-stone-800">Média Teórica:</span> <span id="statTheoMean">-</span></div>
+                    <div><span class="font-bold text-stone-800">D.P. Teórico:</span> <span id="statTheoSD">-</span></div>
+                </div>
+            </div>
+            <div class="canvas-container border border-[#e5ded0] rounded-b-lg bg-[#faf8f5] p-2">
+                <canvas id="myChart"></canvas>
+            </div>
         </div>
 
         <!-- Gráficos Inferiores (Médias Amostrais e Normal Teórica) -->
         <div id="bottomChartsContainer" class="hidden grid-cols-1 md:grid-cols-2 gap-6 w-full border-t border-[#e5ded0] pt-6">
             <!-- Container do Gráfico de Médias Amostrais -->
-            <div class="flex flex-col gap-2 w-full">
-                <div class="px-2">
+            <div class="flex flex-col w-full">
+                <div class="px-2 mb-3">
                     <h3 class="text-lg font-bold text-stone-800">Distribuição das Médias Amostrais</h3>
                     <p class="text-xs text-stone-500">Distribuição da média amostral para todas as <span id="kCountLabel" class="font-bold"></span> amostras geradas.</p>
                 </div>
-                <div class="canvas-container border border-[#e5ded0] rounded-lg bg-[#faf8f5] p-2" style="height: 300px;">
+                <div id="averagesChartStats" class="flex flex-wrap gap-2 text-[10px] sm:text-xs bg-[#fdfcfb] p-2 rounded-t-lg border border-b-0 border-[#e5ded0] font-mono text-stone-600 justify-between">
+                    <div class="flex gap-3">
+                        <div><span class="font-bold text-stone-800">Média Amostral:</span> <span id="statAvgMean">-</span></div>
+                        <div><span class="font-bold text-stone-800">D.P. Amostral:</span> <span id="statAvgSD">-</span></div>
+                    </div>
+                    <div class="flex gap-3">
+                        <div><span class="font-bold text-stone-800">Média Teórica:</span> <span id="statTheoAvgMean">-</span></div>
+                        <div title="D.P. Teórico"><span class="font-bold text-stone-800">D.P. Teórico:</span> <span id="statTheoAvgSD">-</span></div>
+                    </div>
+                </div>
+                <div class="canvas-container border border-[#e5ded0] rounded-b-lg bg-[#faf8f5] p-2" style="height: 300px;">
                     <canvas id="averagesChart"></canvas>
                 </div>
             </div>
@@ -142,8 +165,8 @@
             <!-- Container do Gráfico Normal -->
             <div class="flex flex-col gap-2 w-full">
                 <div class="px-2">
-                    <h3 class="text-lg font-bold text-stone-800">Distribuição Normal Teórica</h3>
-                    <p class="text-xs text-stone-500">Para μ = <span id="muLabel" class="font-bold"></span>, σ = <span id="sigmaLabel" class="font-bold"></span></p>
+                    <h3 class="text-lg font-bold text-stone-800 font-mono">Distribuição Normal Teórica</h3>
+                    <p class="text-xs text-stone-500">Para os parâmetros teóricos: μ = <span id="muLabel" class="font-bold"></span>, σ = <span id="sigmaLabel" class="font-bold"></span></p>
                 </div>
                 <div class="canvas-container border border-[#e5ded0] rounded-lg bg-[#faf8f5] p-2" style="height: 300px;">
                     <canvas id="normalChart"></canvas>
@@ -161,13 +184,11 @@
         }
 
         function sampleExponential(lambda) {
-            // Proteção contra lambda <= 0 ou valores não numéricos para evitar divisões por zero ou estados infinitos
             if (lambda <= 0 || isNaN(lambda)) lambda = 0.1;
             return -Math.log(1 - Math.random()) / lambda;
         }
 
         function sampleGeometric(p) {
-            // Proteção contra p <= 0 (que exigiria tentativas infinitas) ou valores inválidos
             if (p < 0.01 || isNaN(p)) p = 0.01;
             if (p > 1) p = 1;
             return Math.floor(Math.log(1 - Math.random()) / Math.log(1 - p)) + 1;
@@ -194,6 +215,24 @@
         let binnedNormalData = [];
         let currentMu = 0;
         let currentSigma = 1;
+        let allSampleStats = [];
+        let averagesStats = { mean: 0, sd: 0, theoMean: 0, theoSd: 0 };
+
+        // Armazenamento dos limites de X para cada tipo de gráfico a fim de renderizar a média teórica pontilhada
+        let currentChartBounds = {
+            main: { min: 0, max: 0 },
+            averages: { min: 0, max: 0 },
+            normal: { min: 0, max: 0 }
+        };
+
+        function calcMeanAndSD(arr) {
+            if (arr.length === 0) return { mean: 0, sd: 0 };
+            let sum = arr.reduce((a, b) => a + b, 0);
+            let mean = sum / arr.length;
+            if (arr.length <= 1) return { mean: mean, sd: 0 };
+            let variance = arr.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / (arr.length - 1);
+            return { mean: mean, sd: Math.sqrt(variance) };
+        }
 
         function getSanitizedValue(elementId, min, max, fallback) {
             const input = document.getElementById(elementId);
@@ -235,13 +274,14 @@
                 params.b = bVal;
             } else if (type === 'geometric') {
                 let pVal = parseFloat(document.getElementById('geoP').value);
-                if (isNaN(pVal) || pVal < 0.01) pVal = 0.01; // Travar p próximo de zero para evitar falhas de execução
+                if (isNaN(pVal) || pVal < 0.01) pVal = 0.01; 
                 if (pVal > 1) pVal = 1;
                 params.p = pVal;
             }
 
             // Gerar dados brutos e encontrar os limites globais (mín/máx) para estabilizar o eixo X entre todos os conjuntos
             let rawSamples = [];
+            allSampleStats = [];
             let gMin = Infinity;
             let gMax = -Infinity;
 
@@ -259,10 +299,15 @@
                     if (val > gMax) gMax = val;
                 }
                 rawSamples.push(sample);
+                allSampleStats.push(calcMeanAndSD(sample));
             }
 
             if (gMin === Infinity) gMin = 0;
             if (gMax === -Infinity) gMax = 0;
+
+            // Definir os limites do eixo X para o gráfico principal
+            currentChartBounds.main.min = isDiscrete ? gMin : 0;
+            currentChartBounds.main.max = gMax;
 
             // Calcular a Média e Desvio Padrão Teóricos para a distribuição atual
             if (type === 'binomial') {
@@ -273,7 +318,6 @@
                 currentSigma = 1 / params.lambda;
             } else if (type === 'uniform') {
                 currentMu = (params.a + params.b) / 2;
-                // Desvio padrão matemático para uniforme discreta
                 currentSigma = Math.sqrt((Math.pow(params.b - params.a + 1, 2) - 1) / 12);
             } else if (type === 'geometric') {
                 currentMu = 1 / params.p;
@@ -282,12 +326,15 @@
 
             // Gerar os dados (barras) para a Curva Normal Teórica
             binnedNormalData = [];
+            let minX = currentMu - 3.5 * currentSigma;
+            let maxX = currentMu + 3.5 * currentSigma;
+            currentChartBounds.normal.min = minX;
+            currentChartBounds.normal.max = maxX;
+
             if (currentSigma === 0) {
                 binnedNormalData.push({ label: currentMu.toFixed(2), value: 1, color: 'hsl(210, 40%, 55%)' });
             } else {
-                let binCountNormal = 40; // Maior número de barras para emular uma curva suave
-                let minX = currentMu - 3.5 * currentSigma;
-                let maxX = currentMu + 3.5 * currentSigma;
+                let binCountNormal = 40; 
                 let step = (maxX - minX) / binCountNormal;
 
                 for (let i = 0; i < binCountNormal; i++) {
@@ -296,7 +343,7 @@
                     binnedNormalData.push({
                         label: x.toFixed(1),
                         value: pdf,
-                        color: 'hsl(210, 40%, 55%)' // Azul Aço Suave
+                        color: 'hsl(210, 40%, 55%)' 
                     });
                 }
             }
@@ -306,11 +353,21 @@
                 let sum = sample.reduce((a, b) => a + b, 0);
                 return sample.length > 0 ? sum / sample.length : 0;
             });
+            
+            let avgStats = calcMeanAndSD(sampleAverages);
+            averagesStats = {
+                mean: avgStats.mean,
+                sd: avgStats.sd,
+                theoMean: currentMu,
+                theoSd: currentSigma / Math.sqrt(N)
+            };
 
             binnedAveragesData = [];
             if (K > 1 && sampleAverages.length > 0) {
                 let minAvg = Math.min(...sampleAverages);
                 let maxAvg = Math.max(...sampleAverages);
+                currentChartBounds.averages.min = minAvg;
+                currentChartBounds.averages.max = maxAvg;
                 
                 if (minAvg === maxAvg) {
                     binnedAveragesData.push({ label: minAvg.toFixed(2), value: K, color: 'hsl(140, 30%, 50%)' });
@@ -331,7 +388,7 @@
                         binnedAveragesData.push({
                             label: binStart.toFixed(2),
                             value: counts[i],
-                            color: 'hsl(140, 30%, 48%)' // Tom sálvia/oliva para diferenciar as médias das amostras
+                            color: 'hsl(140, 30%, 48%)' 
                         });
                     }
                 }
@@ -354,7 +411,6 @@
                     rawSamples[k].forEach(s => counts[s]++);
 
                     for (let i = gMin; i <= gMax; i++) {
-                        // Gradiente de tons de terracota/argila terrosa
                         let hue = 15 + ((i - gMin) / (gMax - gMin || 1) * 20); 
                         let freq = counts[i];
                         if (freq > maxFreq) maxFreq = freq;
@@ -383,7 +439,6 @@
 
                     for (let i = 0; i < binCount; i++) {
                         let binStart = i * binWidth;
-                        // Gradiente de tons de terracota/argila terrosa
                         let hue = 15 + ((i / binCount) * 20);
                         let freq = counts[i];
                         if (freq > maxFreq) maxFreq = freq;
@@ -423,70 +478,114 @@
             }
         }
 
-        function renderChart(canvasId, data, fixedMaxValue = null) {
+        function renderChart(canvasId, data, fixedMaxValue = null, angleLabels = false, theoMeanValue = null, minXValue = null, maxXValue = null) {
             const canvas = document.getElementById(canvasId);
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
             const width = canvas.width;
             const height = canvas.height;
-            const padding = 50; 
+            
+            // Margens internas customizadas para suportar rotação de texto sem cortar no fundo
+            const paddingLeft = 50;
+            const paddingBottom = angleLabels ? 65 : 50;
+            const paddingTop = 20;
+            const paddingRight = 20;
 
             ctx.clearRect(0, 0, width, height);
 
+            // Desenhar os eixos cartesiano
             ctx.beginPath();
-            ctx.strokeStyle = '#d9d2c2'; // Linha de eixo suave e quente
+            ctx.strokeStyle = '#d9d2c2'; 
             ctx.lineWidth = 1.5;
-            ctx.moveTo(padding, 20);
-            ctx.lineTo(padding, height - padding);
-            ctx.lineTo(width - 20, height - padding);
+            ctx.moveTo(paddingLeft, paddingTop);
+            ctx.lineTo(paddingLeft, height - paddingBottom);
+            ctx.lineTo(width - paddingRight, height - paddingBottom);
             ctx.stroke();
 
             if (data.length === 0) return;
 
-            const chartWidth = width - padding - 20;
-            const chartHeight = height - padding - 20; 
+            const chartWidth = width - paddingLeft - paddingRight;
+            const chartHeight = height - paddingBottom - paddingTop; 
             const maxValue = fixedMaxValue !== null ? fixedMaxValue : Math.max(...data.map(item => item.value));
             
             const barAreaWidth = chartWidth / data.length;
             const barPadding = Math.min(barAreaWidth * 0.15, 10); 
             const barWidth = barAreaWidth - barPadding;
 
-            ctx.textAlign = 'center';
-
+            // Desenhar as Barras e os Rótulos do Eixo X
             data.forEach((item, index) => {
                 const barHeight = maxValue === 0 ? 0 : (item.value / maxValue) * chartHeight;
-                const x = padding + (index * barAreaWidth) + (barPadding / 2);
-                const y = height - padding - barHeight;
+                const x = paddingLeft + (index * barAreaWidth) + (barPadding / 2);
+                const y = height - paddingBottom - barHeight;
 
                 ctx.fillStyle = item.color;
                 ctx.beginPath();
                 ctx.roundRect(x, y, barWidth, barHeight, [1, 1, 0, 0]);
                 ctx.fill();
 
+                // Escrever os valores das colunas individuais (apenas se houver poucos dados para evitar saturação)
                 if (data.length <= 30) {
                     ctx.fillStyle = '#6b6455';
                     ctx.font = '10px monospace';
-                    // Renderiza números quebra de página de forma limpa caso seja um valor não inteiro
+                    ctx.textAlign = 'center';
                     let valText = Number.isInteger(item.value) ? item.value : item.value.toFixed(2);
                     ctx.fillText(valText, x + (barWidth / 2), y - 5);
                 }
 
+                // Escrever as legendas do eixo X com opção de angulação
                 const skipFactor = Math.ceil(data.length / 25); 
                 if (index % skipFactor === 0) {
                     ctx.fillStyle = '#575247';
                     ctx.font = '10px monospace';
-                    ctx.fillText(item.label, x + (barWidth / 2), height - padding + 18);
+                    
+                    if (angleLabels) {
+                        ctx.save();
+                        // Translada para a base da barra com um pequeno espaçamento de 10px
+                        ctx.translate(x + (barWidth / 2), height - paddingBottom + 10);
+                        ctx.rotate(Math.PI / 4); // Inclinação exata de 45 graus
+                        ctx.textAlign = 'left';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(item.label, 0, 0);
+                        ctx.restore();
+                    } else {
+                        ctx.textAlign = 'center';
+                        ctx.fillText(item.label, x + (barWidth / 2), height - paddingBottom + 18);
+                    }
                 }
             });
             
+            // Desenhar a linha vertical pontilhada da média teórica (se os limites forem válidos)
+            if (theoMeanValue !== null && minXValue !== null && maxXValue !== null && maxXValue !== minXValue) {
+                const fraction = (theoMeanValue - minXValue) / (maxXValue - minXValue);
+                if (fraction >= 0 && fraction <= 1) {
+                    const xLine = paddingLeft + fraction * chartWidth;
+                    
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.strokeStyle = '#c2410c'; // Cor terracota forte para destaque científico
+                    ctx.lineWidth = 1.5;
+                    ctx.setLineDash([4, 4]); // Estilo pontilhado
+                    ctx.moveTo(xLine, paddingTop);
+                    ctx.lineTo(xLine, height - paddingBottom);
+                    ctx.stroke();
+                    
+                    // Identificador visual "μ" no topo da linha teórica
+                    ctx.fillStyle = '#c2410c';
+                    ctx.font = 'bold 11px monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('μ', xLine, paddingTop - 4);
+                    ctx.restore();
+                }
+            }
+
+            // Desenhar os eixos do indicador Y
             ctx.fillStyle = '#7a7263';
             ctx.font = '10px monospace';
             ctx.textAlign = 'right';
             
-            // Formatando o limite do eixo Y para prevenir transbordo de decimais complexos da PDF Normal
             let displayMax = Number.isInteger(maxValue) ? maxValue : maxValue.toFixed(3);
-            ctx.fillText(displayMax, padding - 10, 24);
-            ctx.fillText("0", padding - 10, height - padding);
+            ctx.fillText(displayMax, paddingLeft - 10, paddingTop + 4);
+            ctx.fillText("0", paddingLeft - 10, height - paddingBottom);
         }
 
         /**
@@ -500,7 +599,15 @@
             if (!data) return;
 
             resizeCanvas('myChart');
-            renderChart('myChart', data, globalChartConfig.maxFrequency);
+            renderChart('myChart', data, globalChartConfig.maxFrequency, false, currentMu, currentChartBounds.main.min, currentChartBounds.main.max);
+            
+            // Atualizar estatísticas da amostra principal
+            if (allSampleStats[index]) {
+                document.getElementById('statSampleMean').innerText = allSampleStats[index].mean.toFixed(3);
+                document.getElementById('statSampleSD').innerText = allSampleStats[index].sd.toFixed(3);
+            }
+            document.getElementById('statTheoMean').innerText = currentMu.toFixed(3);
+            document.getElementById('statTheoSD').innerText = currentSigma.toFixed(3);
 
             // Renderizar Gráficos Inferiores
             const bottomContainer = document.getElementById('bottomChartsContainer');
@@ -511,16 +618,22 @@
                 bottomContainer.classList.remove('hidden');
                 bottomContainer.classList.add('grid');
                 if (kCountLabel) kCountLabel.innerText = K;
+                
+                // Atualizar estatísticas das médias amostrais
+                document.getElementById('statAvgMean').innerText = averagesStats.mean.toFixed(3);
+                document.getElementById('statAvgSD').innerText = averagesStats.sd.toFixed(3);
+                document.getElementById('statTheoAvgMean').innerText = averagesStats.theoMean.toFixed(3);
+                document.getElementById('statTheoAvgSD').innerText = averagesStats.theoSd.toFixed(3);
 
-                // 1. Gráfico de Médias Amostrais
+                // 1. Gráfico de Médias Amostrais (com rotação de labels e linha teórica)
                 resizeCanvas('averagesChart');
-                renderChart('averagesChart', binnedAveragesData, null); 
+                renderChart('averagesChart', binnedAveragesData, null, true, currentMu, currentChartBounds.averages.min, currentChartBounds.averages.max); 
 
-                // 2. Gráfico da Distribuição Normal
+                // 2. Gráfico da Distribuição Normal (com rotação de labels e linha teórica)
                 document.getElementById('muLabel').innerText = currentMu.toFixed(2);
                 document.getElementById('sigmaLabel').innerText = currentSigma.toFixed(2);
                 resizeCanvas('normalChart');
-                renderChart('normalChart', binnedNormalData, null);
+                renderChart('normalChart', binnedNormalData, null, true, currentMu, currentChartBounds.normal.min, currentChartBounds.normal.max);
             } else {
                 bottomContainer.classList.add('hidden');
                 bottomContainer.classList.remove('grid');
