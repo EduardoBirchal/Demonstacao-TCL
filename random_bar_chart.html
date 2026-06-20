@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modular Bar Chart</title>
+    <!-- Using Tailwind CSS for quick, modern UI styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles to ensure the canvas container is responsive */
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col items-center justify-center p-6 text-gray-800">
+
+    <div class="w-full max-w-4xl bg-white rounded-2xl shadow-xl p-8">
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Random Data Bar Chart</h1>
+                <p class="text-sm text-gray-500 mt-1">Built with native HTML5 Canvas and modular JavaScript</p>
+            </div>
+            <button id="regenerateBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                Regenerate Data
+            </button>
+        </div>
+
+        <!-- The container for our chart -->
+        <div class="canvas-container border border-gray-100 rounded-lg bg-gray-50 p-2">
+            <canvas id="myChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * 1. DATA GENERATION MODULE
+         * Responsible for creating random data for our chart.
+         */
+        function generateRandomData(numBars, min, max) {
+            const data = [];
+            for (let i = 0; i < numBars; i++) {
+                data.push({
+                    label: `Item ${i + 1}`,
+                    value: Math.floor(Math.random() * (max - min + 1)) + min,
+                    // Generate a random pleasant color for each bar
+                    color: `hsl(${Math.random() * 360}, 70%, 60%)`
+                });
+            }
+            return data;
+        }
+
+        /**
+         * 2. CANVAS SETUP MODULE
+         * Handles resizing the canvas to prevent blurriness on high-DPI screens.
+         */
+        function setupCanvas(canvasId) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            const container = canvas.parentElement;
+
+            // Set actual internal canvas resolution to match its CSS display size
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+
+            return { canvas, ctx, width: canvas.width, height: canvas.height };
+        }
+
+        /**
+         * 3. CHART DRAWING MODULES
+         * Modular functions to draw specific parts of the chart.
+         */
+        
+        function clearCanvas(ctx, width, height) {
+            ctx.clearRect(0, 0, width, height);
+        }
+
+        function drawAxes(ctx, width, height, padding) {
+            ctx.beginPath();
+            ctx.strokeStyle = '#9ca3af'; // Tailwind gray-400
+            ctx.lineWidth = 2;
+
+            // Y-Axis
+            ctx.moveTo(padding, padding / 2);
+            ctx.lineTo(padding, height - padding);
+
+            // X-Axis
+            ctx.lineTo(width - padding / 2, height - padding);
+            
+            ctx.stroke();
+        }
+
+        function drawBars(ctx, data, width, height, padding) {
+            const chartWidth = width - padding * 2;
+            const chartHeight = height - padding * 1.5; // Extra padding top
+            
+            // Find the maximum value to scale the bars proportionally
+            const maxValue = Math.max(...data.map(item => item.value));
+            
+            // Calculate the width available for each bar (including gaps)
+            const barAreaWidth = chartWidth / data.length;
+            const barPadding = barAreaWidth * 0.2; // 20% gap between bars
+            const barWidth = barAreaWidth - barPadding;
+
+            data.forEach((item, index) => {
+                // Calculate height proportionally to max value
+                const barHeight = (item.value / maxValue) * chartHeight;
+                
+                // Calculate X and Y coordinates (Y starts from top, so we subtract from bottom)
+                const x = padding + (index * barAreaWidth) + (barPadding / 2);
+                const y = height - padding - barHeight;
+
+                // Draw the bar shadow for depth
+                ctx.fillStyle = 'rgba(0,0,0,0.1)';
+                ctx.fillRect(x + 4, y + 4, barWidth, barHeight);
+
+                // Draw the actual bar
+                ctx.fillStyle = item.color;
+                ctx.beginPath();
+                ctx.roundRect(x, y, barWidth, barHeight, [4, 4, 0, 0]); // Rounded top corners
+                ctx.fill();
+
+                // Draw the value text on top of the bar
+                ctx.fillStyle = '#374151'; // gray-700
+                ctx.font = 'bold 12px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(item.value, x + (barWidth / 2), y - 8);
+            });
+        }
+
+        function drawLabels(ctx, data, width, height, padding) {
+            const chartWidth = width - padding * 2;
+            const barAreaWidth = chartWidth / data.length;
+
+            ctx.fillStyle = '#6b7280'; // gray-500
+            ctx.font = '12px sans-serif';
+            ctx.textAlign = 'center';
+
+            data.forEach((item, index) => {
+                const x = padding + (index * barAreaWidth) + (barAreaWidth / 2);
+                const y = height - padding + 20; // 20px below the X-axis
+                
+                ctx.fillText(item.label, x, y);
+            });
+        }
+
+        /**
+         * 4. MAIN CONTROLLER
+         * Orchestrates the fetching of data and the drawing processes.
+         */
+        function renderChart(canvasId, data) {
+            const { ctx, width, height } = setupCanvas(canvasId);
+            const padding = 50; // Padding around the chart for axes and labels
+
+            clearCanvas(ctx, width, height);
+            drawAxes(ctx, width, height, padding);
+            drawBars(ctx, data, width, height, padding);
+            drawLabels(ctx, data, width, height, padding);
+        }
+
+        /**
+         * 5. INITIALIZATION & EVENT LISTENERS
+         */
+        function init() {
+            const canvasId = 'myChart';
+            let currentData = generateRandomData(8, 10, 100);
+
+            // Initial render
+            renderChart(canvasId, currentData);
+
+            // Handle button click to regenerate data
+            document.getElementById('regenerateBtn').addEventListener('click', () => {
+                currentData = generateRandomData(8, 10, 100);
+                renderChart(canvasId, currentData);
+            });
+
+            // Handle window resize to keep the chart responsive
+            window.addEventListener('resize', () => {
+                renderChart(canvasId, currentData);
+            });
+        }
+
+        // Start the application when the DOM is fully loaded
+        document.addEventListener('DOMContentLoaded', init);
+
+    </script>
+</body>
+</html>
