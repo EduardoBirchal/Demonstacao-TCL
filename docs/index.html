@@ -3,192 +3,538 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modular Bar Chart</title>
-    <!-- Using Tailwind CSS for quick, modern UI styling -->
+    <title>Statistical Distribution Simulator</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        /* Custom styles to ensure the canvas container is responsive */
         .canvas-container {
             position: relative;
             width: 100%;
-            height: 400px;
+            height: 450px;
         }
         canvas {
             display: block;
             width: 100%;
             height: 100%;
         }
+        /* Hide dynamic param sections by default */
+        .param-group { display: none; }
+        .param-group.active { display: flex; }
     </style>
 </head>
-<body class="bg-gray-50 min-h-screen flex flex-col items-center justify-center p-6 text-gray-800">
+<body class="bg-gray-50 min-h-screen flex flex-col items-center p-6 text-gray-800">
 
-    <div class="w-full max-w-4xl bg-white rounded-2xl shadow-xl p-8">
-        <div class="flex justify-between items-center mb-6">
+    <div class="w-full max-w-5xl bg-white rounded-2xl shadow-xl p-8">
+        <div class="flex justify-between items-start mb-6">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900">Random Data Bar Chart</h1>
-                <p class="text-sm text-gray-500 mt-1">Built with native HTML5 Canvas and modular JavaScript</p>
+                <h1 class="text-3xl font-bold text-gray-900">Statistical Distribution Simulator</h1>
+                <p class="text-sm text-gray-500 mt-1">Select a distribution and visualize the frequency of generated samples.</p>
             </div>
-            <button id="regenerateBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+            <button id="regenerateBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-5 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 Regenerate Data
             </button>
         </div>
 
-        <!-- The container for our chart -->
-        <div class="canvas-container border border-gray-100 rounded-lg bg-gray-50 p-2">
+        <!-- Controls Panel -->
+        <div class="bg-gray-100 p-4 rounded-xl mb-6 grid grid-cols-1 md:grid-cols-4 gap-6 border border-gray-200">
+            <!-- Global Config -->
+            <div class="flex flex-col gap-3 md:col-span-4 lg:col-span-2">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Distribution Type</label>
+                        <select id="distSelect" class="w-full rounded-md border-gray-300 shadow-sm p-2 border focus:border-indigo-500 focus:ring-indigo-500">
+                            <option value="binomial">Binomial</option>
+                            <option value="exponential">Exponential</option>
+                            <option value="uniform">Uniform (Discrete)</option>
+                            <option value="geometric">Geometric</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Sample Size (N) <span class="text-xs font-normal text-gray-500">(1-2000)</span></label>
+                        <input type="number" id="paramN" value="1000" min="1" max="2000" class="w-full rounded-md border-gray-300 shadow-sm p-2 border focus:border-indigo-500 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Number of Samples <span class="text-xs font-normal text-gray-500">(1-6000)</span></label>
+                        <input type="number" id="paramK" value="10" min="1" max="6000" class="w-full rounded-md border-gray-300 shadow-sm p-2 border focus:border-indigo-500 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">View Sample #</label>
+                        <div class="flex items-center gap-3 mt-2">
+                            <input type="range" id="sampleIndexSlider" min="1" max="10" value="1" class="w-full cursor-pointer">
+                            <span id="sampleIndexLabel" class="text-sm font-bold text-gray-700 w-8 text-right">1</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Distribution Parameters -->
+            <div class="md:col-span-4 lg:col-span-2 bg-white p-4 rounded-lg border border-gray-200 shadow-sm flex items-center">
+                
+                <!-- Binomial Params -->
+                <div id="params-binomial" class="param-group active flex-col w-full gap-4">
+                    <h3 class="text-sm font-bold text-indigo-700 uppercase tracking-wider mb-1">Binomial B(n, p)</h3>
+                    <div class="flex gap-4">
+                        <div class="flex-1">
+                            <label class="block text-sm text-gray-600">Trials (n) <span class="text-xs font-normal text-gray-400">(1 - 2000)</span></label>
+                            <input type="number" id="binN" value="20" min="1" max="2000" class="w-full mt-1 rounded border p-2">
+                        </div>
+                        <div class="flex-1">
+                            <label class="block text-sm text-gray-600">Success Prob (p)</label>
+                            <input type="number" id="binP" value="0.5" step="0.05" min="0" max="1" class="w-full mt-1 rounded border p-2">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exponential Params -->
+                <div id="params-exponential" class="param-group flex-col w-full gap-4">
+                    <h3 class="text-sm font-bold text-indigo-700 uppercase tracking-wider mb-1">Exponential Exp(λ)</h3>
+                    <div class="flex-1 w-1/2">
+                        <label class="block text-sm text-gray-600">Rate Parameter (λ) <span class="text-xs font-normal text-gray-400">(0.1 - 10)</span></label>
+                        <input type="number" id="expLambda" value="1.0" step="0.1" min="0.1" max="10" class="w-full mt-1 rounded border p-2">
+                    </div>
+                </div>
+
+                <!-- Uniform Params -->
+                <div id="params-uniform" class="param-group flex-col w-full gap-4">
+                    <h3 class="text-sm font-bold text-indigo-700 uppercase tracking-wider mb-1">Uniform U(a, b)</h3>
+                    <div class="flex gap-4">
+                        <div class="flex-1">
+                            <label class="block text-sm text-gray-600">Min (a)</label>
+                            <input type="number" id="uniA" value="0" step="1" class="w-full mt-1 rounded border p-2">
+                        </div>
+                        <div class="flex-1">
+                            <label class="block text-sm text-gray-600">Max (b)</label>
+                            <input type="number" id="uniB" value="15" step="1" class="w-full mt-1 rounded border p-2">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Geometric Params -->
+                <div id="params-geometric" class="param-group flex-col w-full gap-4">
+                    <h3 class="text-sm font-bold text-indigo-700 uppercase tracking-wider mb-1">Geometric Geo(p)</h3>
+                    <div class="flex-1 w-1/2">
+                        <label class="block text-sm text-gray-600">Success Prob (p) <span class="text-xs font-normal text-gray-400">(0.01 - 1)</span></label>
+                        <input type="number" id="geoP" value="0.3" step="0.05" min="0.01" max="1" class="w-full mt-1 rounded border p-2">
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- The Chart Container -->
+        <div class="canvas-container border border-gray-100 rounded-lg bg-gray-50 p-2 mb-6">
             <canvas id="myChart"></canvas>
+        </div>
+
+        <!-- Averages Chart Container -->
+        <div id="averagesChartContainer" class="hidden flex-col gap-2 w-full">
+            <div class="px-2">
+                <h3 class="text-lg font-bold text-gray-800">Distribution of Sample Averages</h3>
+                <p class="text-xs text-gray-500">Visualizes the sampling distribution of the mean across all <span id="kCountLabel" class="font-bold"></span> generated samples (Central Limit Theorem).</p>
+            </div>
+            <div class="canvas-container border border-gray-100 rounded-lg bg-gray-50 p-2" style="height: 300px;">
+                <canvas id="averagesChart"></canvas>
+            </div>
         </div>
     </div>
 
     <script>
         /**
-         * 1. DATA GENERATION MODULE
-         * Responsible for creating random data for our chart.
+         * 1. MATHEMATICAL SAMPLING ALGORITHMS WITH FAIL-SAFE GUARDS
          */
-        function generateRandomData(numBars, min, max) {
-            const data = [];
-            for (let i = 0; i < numBars; i++) {
-                data.push({
-                    label: `Item ${i + 1}`,
-                    value: Math.floor(Math.random() * (max - min + 1)) + min,
-                    // Generate a random pleasant color for each bar
-                    color: `hsl(${Math.random() * 360}, 70%, 60%)`
-                });
+        function sampleUniform(a, b) {
+            return Math.floor(Math.random() * (b - a + 1)) + a;
+        }
+
+        function sampleExponential(lambda) {
+            // Guard against lambda <= 0 or non-numeric values to prevent division-by-zero Infinity states
+            if (lambda <= 0 || isNaN(lambda)) lambda = 0.1;
+            return -Math.log(1 - Math.random()) / lambda;
+        }
+
+        function sampleGeometric(p) {
+            // Guard against p <= 0 (which would require infinite trials to succeed) or invalid values
+            if (p < 0.01 || isNaN(p)) p = 0.01;
+            if (p > 1) p = 1;
+            return Math.floor(Math.log(1 - Math.random()) / Math.log(1 - p)) + 1;
+        }
+
+        function sampleBinomial(n, p) {
+            if (n < 1 || isNaN(n)) n = 1;
+            if (p < 0 || isNaN(p)) p = 0;
+            if (p > 1) p = 1;
+
+            let successes = 0;
+            for(let i = 0; i < n; i++) {
+                if(Math.random() < p) successes++;
             }
-            return data;
+            return successes;
         }
 
         /**
-         * 2. CANVAS SETUP MODULE
-         * Handles resizing the canvas to prevent blurriness on high-DPI screens.
+         * 2. DATA GENERATION & BINNING MODULE
          */
-        function setupCanvas(canvasId) {
+        let allBinnedSamples = [];
+        let globalChartConfig = { maxFrequency: 0 };
+        let binnedAveragesData = [];
+
+        function getSanitizedValue(elementId, min, max, fallback) {
+            const input = document.getElementById(elementId);
+            if (!input) return fallback;
+            let val = parseInt(input.value);
+            if (isNaN(val)) return fallback;
+            if (val < min) return min;
+            if (val > max) return max;
+            return val;
+        }
+
+        function generateAllData() {
+            const type = document.getElementById('distSelect').value;
+            const N = getSanitizedValue('paramN', 1, 2000, 1000);
+            const K = getSanitizedValue('paramK', 1, 6000, 10); // Updated K limit to 6000
+
+            let isDiscrete = true;
+            const params = {};
+            if (type === 'binomial') {
+                params.n = getSanitizedValue('binN', 1, 2000, 20);
+                
+                let pVal = parseFloat(document.getElementById('binP').value);
+                if (isNaN(pVal) || pVal < 0) pVal = 0;
+                if (pVal > 1) pVal = 1;
+                params.p = pVal;
+            } else if (type === 'exponential') {
+                let lambdaVal = parseFloat(document.getElementById('expLambda').value);
+                if (isNaN(lambdaVal) || lambdaVal < 0.1) lambdaVal = 0.1;
+                if (lambdaVal > 10) lambdaVal = 10;
+                params.lambda = lambdaVal;
+                isDiscrete = false;
+            } else if (type === 'uniform') {
+                let aVal = parseInt(document.getElementById('uniA').value);
+                let bVal = parseInt(document.getElementById('uniB').value);
+                if (isNaN(aVal)) aVal = 0;
+                if (isNaN(bVal)) bVal = 15;
+                if (aVal > bVal) { [aVal, bVal] = [bVal, aVal]; }
+                params.a = aVal;
+                params.b = bVal;
+            } else if (type === 'geometric') {
+                let pVal = parseFloat(document.getElementById('geoP').value);
+                if (isNaN(pVal) || pVal < 0.01) pVal = 0.01; // Clamp p close to but above zero to prevent crash
+                if (pVal > 1) pVal = 1;
+                params.p = pVal;
+            }
+
+            // Generate raw data and find global min/max for stable X-axis across all datasets
+            let rawSamples = [];
+            let gMin = Infinity;
+            let gMax = -Infinity;
+
+            for (let k = 0; k < K; k++) {
+                let sample = [];
+                for (let i = 0; i < N; i++) {
+                    let val;
+                    if (type === 'binomial') val = sampleBinomial(params.n, params.p);
+                    else if (type === 'exponential') val = sampleExponential(params.lambda);
+                    else if (type === 'uniform') val = sampleUniform(params.a, params.b);
+                    else if (type === 'geometric') val = sampleGeometric(params.p);
+                    
+                    sample.push(val);
+                    if (val < gMin) gMin = val;
+                    if (val > gMax) gMax = val;
+                }
+                rawSamples.push(sample);
+            }
+
+            if (gMin === Infinity) gMin = 0;
+            if (gMax === -Infinity) gMax = 0;
+
+            // Calculate and Bin Sample Averages
+            let sampleAverages = rawSamples.map(sample => {
+                let sum = sample.reduce((a, b) => a + b, 0);
+                return sample.length > 0 ? sum / sample.length : 0;
+            });
+
+            binnedAveragesData = [];
+            if (K > 1 && sampleAverages.length > 0) {
+                let minAvg = Math.min(...sampleAverages);
+                let maxAvg = Math.max(...sampleAverages);
+                
+                if (minAvg === maxAvg) {
+                    binnedAveragesData.push({ label: minAvg.toFixed(2), value: K, color: 'hsl(280, 70%, 65%)' });
+                } else {
+                    let binCount = 20;
+                    let binWidth = (maxAvg - minAvg) / binCount;
+                    let counts = Array(binCount).fill(0);
+
+                    sampleAverages.forEach(avg => {
+                        let idx = Math.min(Math.floor((avg - minAvg) / binWidth), binCount - 1);
+                        if (idx >= 0 && idx < binCount) {
+                            counts[idx]++;
+                        }
+                    });
+
+                    for (let i = 0; i < binCount; i++) {
+                        let binStart = minAvg + (i * binWidth);
+                        binnedAveragesData.push({
+                            label: binStart.toFixed(2),
+                            value: counts[i],
+                            color: 'hsl(280, 70%, 65%)' // Distinct Purple hue for the averages chart
+                        });
+                    }
+                }
+            }
+
+            // Pre-bin all datasets to find global max frequency for stable Y-axis
+            allBinnedSamples = [];
+            let maxFreq = 0;
+
+            for (let k = 0; k < K; k++) {
+                let bins = [];
+                if (isDiscrete) {
+                    if (rawSamples[k].length === 0) {
+                        allBinnedSamples.push([]);
+                        continue;
+                    }
+                    
+                    let counts = {};
+                    for (let i = gMin; i <= gMax; i++) counts[i] = 0;
+                    rawSamples[k].forEach(s => counts[s]++);
+
+                    for (let i = gMin; i <= gMax; i++) {
+                        let hue = 220 + ((i - gMin) / (gMax - gMin || 1) * 40);
+                        let freq = counts[i];
+                        if (freq > maxFreq) maxFreq = freq;
+                        bins.push({
+                            label: i.toString(),
+                            value: freq,
+                            color: `hsl(${hue}, 80%, 65%)`
+                        });
+                    }
+                } else {
+                    if (rawSamples[k].length === 0) {
+                        allBinnedSamples.push([]);
+                        continue;
+                    }
+                    let binCount = 20; 
+                    let binWidth = gMax / binCount;
+                    if (binWidth === 0) binWidth = 1;
+                    let counts = Array(binCount).fill(0);
+
+                    rawSamples[k].forEach(s => {
+                        let idx = Math.min(Math.floor(s / binWidth), binCount - 1);
+                        if (idx >= 0 && idx < binCount) {
+                            counts[idx]++;
+                        }
+                    });
+
+                    for (let i = 0; i < binCount; i++) {
+                        let binStart = i * binWidth;
+                        let hue = 220 + ((i / binCount) * 40);
+                        let freq = counts[i];
+                        if (freq > maxFreq) maxFreq = freq;
+                        bins.push({
+                            label: binStart.toFixed(1),
+                            value: freq,
+                            color: `hsl(${hue}, 80%, 65%)`
+                        });
+                    }
+                }
+                allBinnedSamples.push(bins);
+            }
+
+            globalChartConfig.maxFrequency = maxFreq;
+
+            // Update Slider UI limits
+            const slider = document.getElementById('sampleIndexSlider');
+            const label = document.getElementById('sampleIndexLabel');
+            slider.max = K;
+            if (parseInt(slider.value) > K) slider.value = K;
+            label.innerText = slider.value;
+
+            renderCurrentSample();
+        }
+
+        /**
+         * 3. CANVAS & CHART RENDERING MODULE
+         */
+        function resizeCanvas(canvasId) {
             const canvas = document.getElementById(canvasId);
-            const ctx = canvas.getContext('2d');
+            if (!canvas) return;
             const container = canvas.parentElement;
 
-            // Set actual internal canvas resolution to match its CSS display size
-            canvas.width = container.clientWidth;
-            canvas.height = container.clientHeight;
-
-            return { canvas, ctx, width: canvas.width, height: canvas.height };
+            if (canvas.width !== container.clientWidth || canvas.height !== container.clientHeight) {
+                canvas.width = container.clientWidth;
+                canvas.height = container.clientHeight;
+            }
         }
 
-        /**
-         * 3. CHART DRAWING MODULES
-         * Modular functions to draw specific parts of the chart.
-         */
-        
-        function clearCanvas(ctx, width, height) {
+        function renderChart(canvasId, data, fixedMaxValue = null) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            const padding = 50; 
+
             ctx.clearRect(0, 0, width, height);
-        }
 
-        function drawAxes(ctx, width, height, padding) {
             ctx.beginPath();
-            ctx.strokeStyle = '#9ca3af'; // Tailwind gray-400
+            ctx.strokeStyle = '#d1d5db';
             ctx.lineWidth = 2;
-
-            // Y-Axis
-            ctx.moveTo(padding, padding / 2);
+            ctx.moveTo(padding, 20);
             ctx.lineTo(padding, height - padding);
-
-            // X-Axis
-            ctx.lineTo(width - padding / 2, height - padding);
-            
+            ctx.lineTo(width - 20, height - padding);
             ctx.stroke();
-        }
 
-        function drawBars(ctx, data, width, height, padding) {
-            const chartWidth = width - padding * 2;
-            const chartHeight = height - padding * 1.5; // Extra padding top
+            if (data.length === 0) return;
+
+            const chartWidth = width - padding - 20;
+            const chartHeight = height - padding - 20; 
+            const maxValue = fixedMaxValue !== null ? fixedMaxValue : Math.max(...data.map(item => item.value));
             
-            // Find the maximum value to scale the bars proportionally
-            const maxValue = Math.max(...data.map(item => item.value));
-            
-            // Calculate the width available for each bar (including gaps)
             const barAreaWidth = chartWidth / data.length;
-            const barPadding = barAreaWidth * 0.2; // 20% gap between bars
+            const barPadding = Math.min(barAreaWidth * 0.15, 10); 
             const barWidth = barAreaWidth - barPadding;
 
-            data.forEach((item, index) => {
-                // Calculate height proportionally to max value
-                const barHeight = (item.value / maxValue) * chartHeight;
-                
-                // Calculate X and Y coordinates (Y starts from top, so we subtract from bottom)
-                const x = padding + (index * barAreaWidth) + (barPadding / 2);
-                const y = height - padding - barHeight;
-
-                // Draw the bar shadow for depth
-                ctx.fillStyle = 'rgba(0,0,0,0.1)';
-                ctx.fillRect(x + 4, y + 4, barWidth, barHeight);
-
-                // Draw the actual bar
-                ctx.fillStyle = item.color;
-                ctx.beginPath();
-                ctx.roundRect(x, y, barWidth, barHeight, [4, 4, 0, 0]); // Rounded top corners
-                ctx.fill();
-
-                // Draw the value text on top of the bar
-                ctx.fillStyle = '#374151'; // gray-700
-                ctx.font = 'bold 12px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(item.value, x + (barWidth / 2), y - 8);
-            });
-        }
-
-        function drawLabels(ctx, data, width, height, padding) {
-            const chartWidth = width - padding * 2;
-            const barAreaWidth = chartWidth / data.length;
-
-            ctx.fillStyle = '#6b7280'; // gray-500
-            ctx.font = '12px sans-serif';
             ctx.textAlign = 'center';
 
             data.forEach((item, index) => {
-                const x = padding + (index * barAreaWidth) + (barAreaWidth / 2);
-                const y = height - padding + 20; // 20px below the X-axis
-                
-                ctx.fillText(item.label, x, y);
+                const barHeight = maxValue === 0 ? 0 : (item.value / maxValue) * chartHeight;
+                const x = padding + (index * barAreaWidth) + (barPadding / 2);
+                const y = height - padding - barHeight;
+
+                ctx.fillStyle = item.color;
+                ctx.beginPath();
+                ctx.roundRect(x, y, barWidth, barHeight, [2, 2, 0, 0]);
+                ctx.fill();
+
+                if (data.length <= 30) {
+                    ctx.fillStyle = '#6b7280';
+                    ctx.font = '10px sans-serif';
+                    ctx.fillText(item.value, x + (barWidth / 2), y - 5);
+                }
+
+                const skipFactor = Math.ceil(data.length / 25); 
+                if (index % skipFactor === 0) {
+                    ctx.fillStyle = '#4b5563';
+                    ctx.font = '11px sans-serif';
+                    ctx.fillText(item.label, x + (barWidth / 2), height - padding + 18);
+                }
             });
+            
+            ctx.fillStyle = '#6b7280';
+            ctx.font = '11px sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText(maxValue, padding - 10, 30);
+            ctx.fillText("0", padding - 10, height - padding);
         }
 
         /**
-         * 4. MAIN CONTROLLER
-         * Orchestrates the fetching of data and the drawing processes.
+         * 4. UI CONTROLLER, DEBOUNCING & INITIALIZATION
          */
-        function renderChart(canvasId, data) {
-            const { ctx, width, height } = setupCanvas(canvasId);
-            const padding = 50; // Padding around the chart for axes and labels
+        function renderCurrentSample() {
+            const slider = document.getElementById('sampleIndexSlider');
+            const index = parseInt(slider.value) - 1;
+            const data = allBinnedSamples[index];
 
-            clearCanvas(ctx, width, height);
-            drawAxes(ctx, width, height, padding);
-            drawBars(ctx, data, width, height, padding);
-            drawLabels(ctx, data, width, height, padding);
+            if (!data) return;
+
+            resizeCanvas('myChart');
+            renderChart('myChart', data, globalChartConfig.maxFrequency);
+
+            // Render Averages Chart
+            const avgContainer = document.getElementById('averagesChartContainer');
+            const kCountLabel = document.getElementById('kCountLabel');
+            const K = parseInt(document.getElementById('paramK').value) || 10;
+
+            if (K > 1) {
+                avgContainer.classList.remove('hidden');
+                avgContainer.classList.add('flex');
+                if (kCountLabel) kCountLabel.innerText = K;
+                resizeCanvas('averagesChart');
+                renderChart('averagesChart', binnedAveragesData, null); // null allows the averages chart to auto-scale its Y axis
+            } else {
+                avgContainer.classList.add('hidden');
+                avgContainer.classList.remove('flex');
+            }
         }
 
-        /**
-         * 5. INITIALIZATION & EVENT LISTENERS
-         */
-        function init() {
-            const canvasId = 'myChart';
-            let currentData = generateRandomData(8, 10, 100);
+        // Debounce pipeline to isolate DOM-heavy generation from text selection events
+        let generationTimeout = null;
+        function queueDataGeneration(delay = 150) {
+            if (generationTimeout) {
+                clearTimeout(generationTimeout);
+            }
+            generationTimeout = setTimeout(() => {
+                generateAllData();
+            }, delay);
+        }
 
-            // Initial render
-            renderChart(canvasId, currentData);
+        function initUI() {
+            const distSelect = document.getElementById('distSelect');
+            const paramN = document.getElementById('paramN');
+            const paramK = document.getElementById('paramK');
+            const binN = document.getElementById('binN');
+            const slider = document.getElementById('sampleIndexSlider');
+            const paramGroups = document.querySelectorAll('.param-group');
 
-            // Handle button click to regenerate data
+            distSelect.addEventListener('change', (e) => {
+                paramGroups.forEach(group => group.classList.remove('active'));
+                document.getElementById(`params-${e.target.value}`).classList.add('active');
+                generateAllData(); // Dropdowns don't have text selection issues, can run instantly
+            });
+
             document.getElementById('regenerateBtn').addEventListener('click', () => {
-                currentData = generateRandomData(8, 10, 100);
-                renderChart(canvasId, currentData);
+                generateAllData(); // Clicks run instantly
             });
 
-            // Handle window resize to keep the chart responsive
-            window.addEventListener('resize', () => {
-                renderChart(canvasId, currentData);
+            slider.addEventListener('input', (e) => {
+                document.getElementById('sampleIndexLabel').innerText = e.target.value;
+                renderCurrentSample(); // Slider movement renders cached data instantly (very cheap)
             });
+
+            // Automatic Clamping Handler for integers
+            const setupAutoClamp = (el, min, max) => {
+                el.addEventListener('change', (e) => {
+                    let val = parseInt(e.target.value);
+                    if (isNaN(val) || val < min) e.target.value = min;
+                    else if (val > max) e.target.value = max;
+                    generateAllData();
+                });
+            };
+
+            // Automatic Clamping Handler for floats
+            const setupAutoClampFloat = (el, min, max) => {
+                el.addEventListener('change', (e) => {
+                    let val = parseFloat(e.target.value);
+                    if (isNaN(val) || val < min) e.target.value = min;
+                    else if (val > max) e.target.value = max;
+                    generateAllData();
+                });
+            };
+
+            setupAutoClamp(paramN, 1, 2000);
+            setupAutoClamp(paramK, 1, 6000); // Updated clamp to 6000
+            setupAutoClamp(binN, 1, 2000);
+            setupAutoClampFloat(document.getElementById('geoP'), 0.01, 1);
+            setupAutoClampFloat(document.getElementById('binP'), 0, 1);
+            setupAutoClampFloat(document.getElementById('expLambda'), 0.1, 10);
+
+            // Listen for key inputs and update asynchronously using the debounced pipeline
+            document.querySelectorAll('input').forEach(input => {
+                if (input.id !== 'sampleIndexSlider') {
+                    input.addEventListener('input', () => {
+                        queueDataGeneration(150); // 150ms debounce
+                    });
+                }
+            });
+
+            window.addEventListener('resize', renderCurrentSample);
+
+            generateAllData();
         }
 
-        // Start the application when the DOM is fully loaded
-        document.addEventListener('DOMContentLoaded', init);
+        document.addEventListener('DOMContentLoaded', initUI);
 
     </script>
 </body>
