@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Statistical Distribution Simulator</title>
+    <title>Simulador de TCL</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         .canvas-container {
@@ -16,145 +16,158 @@
             width: 100%;
             height: 100%;
         }
-        /* Hide dynamic param sections by default */
+        /* Ocultar grupos de parâmetros dinâmicos por padrão */
         .param-group { display: none; }
         .param-group.active { display: flex; }
     </style>
 </head>
-<body class="bg-gray-50 min-h-screen flex flex-col items-center p-6 text-gray-800">
+<body class="bg-[#f4efe6] min-h-screen flex flex-col items-center p-6 text-stone-800 font-mono">
 
-    <div class="w-full max-w-5xl bg-white rounded-2xl shadow-xl p-8">
-        <div class="flex justify-between items-start mb-6">
+    <div class="w-full max-w-5xl bg-[#fdfcfb] rounded-2xl shadow-md p-8 border border-[#e5ded0]">
+        <div class="flex justify-between items-start mb-6 border-b border-[#e5ded0] pb-6">
             <div>
-                <h1 class="text-3xl font-bold text-gray-900">Statistical Distribution Simulator</h1>
-                <p class="text-sm text-gray-500 mt-1">Select a distribution and visualize the frequency of generated samples.</p>
+                <h1 class="text-2xl md:text-3xl font-bold text-stone-900 tracking-tight">Simulador de Distribuição Estatística</h1>
+                <p class="text-xs md:text-sm text-stone-500 mt-1">Selecione uma distribuição e visualize a frequência das amostras geradas.</p>
             </div>
-            <button id="regenerateBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-5 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                Regenerate Data
+            <button id="regenerateBtn" class="bg-stone-800 hover:bg-stone-900 text-[#fdfcfb] font-medium py-2 px-5 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-stone-600">
+                Regerar
             </button>
         </div>
 
-        <!-- Controls Panel -->
-        <div class="bg-gray-100 p-4 rounded-xl mb-6 grid grid-cols-1 md:grid-cols-4 gap-6 border border-gray-200">
-            <!-- Global Config -->
+        <!-- Painel de Controles -->
+        <div class="bg-[#f5efe4] p-4 rounded-xl mb-6 grid grid-cols-1 md:grid-cols-4 gap-6 border border-[#e2d8c5]">
+            <!-- Configurações Globais -->
             <div class="flex flex-col gap-3 md:col-span-4 lg:col-span-2">
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-1">Distribution Type</label>
-                        <select id="distSelect" class="w-full rounded-md border-gray-300 shadow-sm p-2 border focus:border-indigo-500 focus:ring-indigo-500">
+                        <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Distribuição</label>
+                        <select id="distSelect" class="w-full rounded-md border-[#ded5c4] bg-[#fdfcfb] shadow-sm p-2 border focus:border-stone-500 focus:ring-stone-500 font-mono text-sm">
                             <option value="binomial">Binomial</option>
-                            <option value="exponential">Exponential</option>
-                            <option value="uniform">Uniform (Discrete)</option>
-                            <option value="geometric">Geometric</option>
+                            <option value="exponential">Exponencial</option>
+                            <option value="uniform">Uniforme</option>
+                            <option value="geometric">Geométrica</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-1">Sample Size (N) <span class="text-xs font-normal text-gray-500">(1-2000)</span></label>
-                        <input type="number" id="paramN" value="1000" min="1" max="2000" class="w-full rounded-md border-gray-300 shadow-sm p-2 border focus:border-indigo-500 focus:ring-indigo-500">
+                        <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Tamanho Amostral (N) <span class="text-[10px] font-normal text-stone-500">(1-2000)</span></label>
+                        <input type="number" id="paramN" value="1000" min="1" max="2000" class="w-full rounded-md border-[#ded5c4] bg-[#fdfcfb] shadow-sm p-2 border focus:border-stone-500 focus:ring-stone-500 font-mono text-sm">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-1">Number of Samples <span class="text-xs font-normal text-gray-500">(1-6000)</span></label>
-                        <input type="number" id="paramK" value="10" min="1" max="6000" class="w-full rounded-md border-gray-300 shadow-sm p-2 border focus:border-indigo-500 focus:ring-indigo-500">
+                        <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Nº de Amostras <span class="text-[10px] font-normal text-stone-500">(1-10000)</span></label>
+                        <input type="number" id="paramK" value="10" min="1" max="10000" class="w-full rounded-md border-[#ded5c4] bg-[#fdfcfb] shadow-sm p-2 border focus:border-stone-500 focus:ring-stone-500 font-mono text-sm">
                     </div>
                     <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-1">View Sample #</label>
-                        <div class="flex items-center gap-3 mt-2">
-                            <input type="range" id="sampleIndexSlider" min="1" max="10" value="1" class="w-full cursor-pointer">
-                            <span id="sampleIndexLabel" class="text-sm font-bold text-gray-700 w-8 text-right">1</span>
+                        <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Visualizar Amostra</label>
+                        <div class="flex items-center gap-3 mt-1">
+                            <input type="range" id="sampleIndexSlider" min="1" max="10" value="1" class="w-full cursor-pointer accent-stone-700">
+                            <span id="sampleIndexLabel" class="text-sm font-bold text-stone-700 w-8 text-right">1</span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Dynamic Distribution Parameters -->
-            <div class="md:col-span-4 lg:col-span-2 bg-white p-4 rounded-lg border border-gray-200 shadow-sm flex items-center">
+            <div class="md:col-span-4 lg:col-span-2 bg-[#fdfcfb] p-4 rounded-lg border border-[#e2d8c5] shadow-sm flex items-center">
                 
-                <!-- Binomial Params -->
+                <!-- Parâmetros Binomial -->
                 <div id="params-binomial" class="param-group active flex-col w-full gap-4">
-                    <h3 class="text-sm font-bold text-indigo-700 uppercase tracking-wider mb-1">Binomial B(n, p)</h3>
+                    <h3 class="text-xs font-bold text-stone-600 uppercase tracking-wider mb-1">Binomial B(n, p)</h3>
                     <div class="flex gap-4">
                         <div class="flex-1">
-                            <label class="block text-sm text-gray-600">Trials (n) <span class="text-xs font-normal text-gray-400">(1 - 2000)</span></label>
-                            <input type="number" id="binN" value="20" min="1" max="2000" class="w-full mt-1 rounded border p-2">
+                            <label class="block text-xs text-stone-500">Ensaios (n) <span class="text-[10px] font-normal text-stone-400">(1 - 2000)</span></label>
+                            <input type="number" id="binN" value="20" min="1" max="2000" class="w-full mt-1 rounded border border-[#ded5c4] bg-[#fdfcfb] p-2 font-mono text-sm focus:border-stone-500 focus:ring-stone-500">
                         </div>
                         <div class="flex-1">
-                            <label class="block text-sm text-gray-600">Success Prob (p)</label>
-                            <input type="number" id="binP" value="0.5" step="0.05" min="0" max="1" class="w-full mt-1 rounded border p-2">
+                            <label class="block text-xs text-stone-500">Prob. de Sucesso (p)</label>
+                            <input type="number" id="binP" value="0.5" step="0.05" min="0" max="1" class="w-full mt-1 rounded border border-[#ded5c4] bg-[#fdfcfb] p-2 font-mono text-sm focus:border-stone-500 focus:ring-stone-500">
                         </div>
                     </div>
                 </div>
 
-                <!-- Exponential Params -->
+                <!-- Parâmetros Exponencial -->
                 <div id="params-exponential" class="param-group flex-col w-full gap-4">
-                    <h3 class="text-sm font-bold text-indigo-700 uppercase tracking-wider mb-1">Exponential Exp(λ)</h3>
+                    <h3 class="text-xs font-bold text-stone-600 uppercase tracking-wider mb-1">Exponencial Exp(λ)</h3>
                     <div class="flex-1 w-1/2">
-                        <label class="block text-sm text-gray-600">Rate Parameter (λ) <span class="text-xs font-normal text-gray-400">(0.1 - 10)</span></label>
-                        <input type="number" id="expLambda" value="1.0" step="0.1" min="0.1" max="10" class="w-full mt-1 rounded border p-2">
+                        <label class="block text-xs text-stone-500">Taxa (λ) <span class="text-[10px] font-normal text-stone-400">(0.1 - 10)</span></label>
+                        <input type="number" id="expLambda" value="1.0" step="0.1" min="0.1" max="10" class="w-full mt-1 rounded border border-[#ded5c4] bg-[#fdfcfb] p-2 font-mono text-sm focus:border-stone-500 focus:ring-stone-500">
                     </div>
                 </div>
 
-                <!-- Uniform Params -->
+                <!-- Parâmetros Uniforme -->
                 <div id="params-uniform" class="param-group flex-col w-full gap-4">
-                    <h3 class="text-sm font-bold text-indigo-700 uppercase tracking-wider mb-1">Uniform U(a, b)</h3>
+                    <h3 class="text-xs font-bold text-stone-600 uppercase tracking-wider mb-1">Uniforme U(a, b)</h3>
                     <div class="flex gap-4">
                         <div class="flex-1">
-                            <label class="block text-sm text-gray-600">Min (a)</label>
-                            <input type="number" id="uniA" value="0" step="1" class="w-full mt-1 rounded border p-2">
+                            <label class="block text-xs text-stone-500">Mínimo (a)</label>
+                            <input type="number" id="uniA" value="0" step="1" class="w-full mt-1 rounded border border-[#ded5c4] bg-[#fdfcfb] p-2 font-mono text-sm focus:border-stone-500 focus:ring-stone-500">
                         </div>
                         <div class="flex-1">
-                            <label class="block text-sm text-gray-600">Max (b)</label>
-                            <input type="number" id="uniB" value="15" step="1" class="w-full mt-1 rounded border p-2">
+                            <label class="block text-xs text-stone-500">Máximo (b)</label>
+                            <input type="number" id="uniB" value="15" step="1" class="w-full mt-1 rounded border border-[#ded5c4] bg-[#fdfcfb] p-2 font-mono text-sm focus:border-stone-500 focus:ring-stone-500">
                         </div>
                     </div>
                 </div>
 
-                <!-- Geometric Params -->
+                <!-- Parâmetros Geométrica -->
                 <div id="params-geometric" class="param-group flex-col w-full gap-4">
-                    <h3 class="text-sm font-bold text-indigo-700 uppercase tracking-wider mb-1">Geometric Geo(p)</h3>
+                    <h3 class="text-xs font-bold text-stone-600 uppercase tracking-wider mb-1">Geométrica Geo(p)</h3>
                     <div class="flex-1 w-1/2">
-                        <label class="block text-sm text-gray-600">Success Prob (p) <span class="text-xs font-normal text-gray-400">(0.01 - 1)</span></label>
-                        <input type="number" id="geoP" value="0.3" step="0.05" min="0.01" max="1" class="w-full mt-1 rounded border p-2">
+                        <label class="block text-xs text-stone-500">Prob. de Sucesso (p) <span class="text-[10px] font-normal text-stone-400">(0.01 - 1)</span></label>
+                        <input type="number" id="geoP" value="0.3" step="0.05" min="0.01" max="1" class="w-full mt-1 rounded border border-[#ded5c4] bg-[#fdfcfb] p-2 font-mono text-sm focus:border-stone-500 focus:ring-stone-500">
                     </div>
                 </div>
 
             </div>
         </div>
 
-        <!-- The Chart Container -->
-        <div class="canvas-container border border-gray-100 rounded-lg bg-gray-50 p-2 mb-6">
+        <!-- Container do Gráfico Principal -->
+        <div class="canvas-container border border-[#e5ded0] rounded-lg bg-[#faf8f5] p-2 mb-6">
             <canvas id="myChart"></canvas>
         </div>
 
-        <!-- Averages Chart Container -->
-        <div id="averagesChartContainer" class="hidden flex-col gap-2 w-full">
-            <div class="px-2">
-                <h3 class="text-lg font-bold text-gray-800">Distribution of Sample Averages</h3>
-                <p class="text-xs text-gray-500">Visualizes the sampling distribution of the mean across all <span id="kCountLabel" class="font-bold"></span> generated samples (Central Limit Theorem).</p>
+        <!-- Gráficos Inferiores (Médias Amostrais e Normal Teórica) -->
+        <div id="bottomChartsContainer" class="hidden grid-cols-1 md:grid-cols-2 gap-6 w-full border-t border-[#e5ded0] pt-6">
+            <!-- Container do Gráfico de Médias Amostrais -->
+            <div class="flex flex-col gap-2 w-full">
+                <div class="px-2">
+                    <h3 class="text-lg font-bold text-stone-800">Distribuição das Médias Amostrais</h3>
+                    <p class="text-xs text-stone-500">Distribuição da média amostral para todas as <span id="kCountLabel" class="font-bold"></span> amostras geradas.</p>
+                </div>
+                <div class="canvas-container border border-[#e5ded0] rounded-lg bg-[#faf8f5] p-2" style="height: 300px;">
+                    <canvas id="averagesChart"></canvas>
+                </div>
             </div>
-            <div class="canvas-container border border-gray-100 rounded-lg bg-gray-50 p-2" style="height: 300px;">
-                <canvas id="averagesChart"></canvas>
+
+            <!-- Container do Gráfico Normal -->
+            <div class="flex flex-col gap-2 w-full">
+                <div class="px-2">
+                    <h3 class="text-lg font-bold text-stone-800">Distribuição Normal Teórica</h3>
+                    <p class="text-xs text-stone-500">Para μ = <span id="muLabel" class="font-bold"></span>, σ = <span id="sigmaLabel" class="font-bold"></span></p>
+                </div>
+                <div class="canvas-container border border-[#e5ded0] rounded-lg bg-[#faf8f5] p-2" style="height: 300px;">
+                    <canvas id="normalChart"></canvas>
+                </div>
             </div>
         </div>
     </div>
 
     <script>
         /**
-         * 1. MATHEMATICAL SAMPLING ALGORITHMS WITH FAIL-SAFE GUARDS
+         * 1. ALGORITMOS DE AMOSTRAGEM MATEMÁTICA COM PROTEÇÃO CONTRA FALHAS
          */
         function sampleUniform(a, b) {
             return Math.floor(Math.random() * (b - a + 1)) + a;
         }
 
         function sampleExponential(lambda) {
-            // Guard against lambda <= 0 or non-numeric values to prevent division-by-zero Infinity states
+            // Proteção contra lambda <= 0 ou valores não numéricos para evitar divisões por zero ou estados infinitos
             if (lambda <= 0 || isNaN(lambda)) lambda = 0.1;
             return -Math.log(1 - Math.random()) / lambda;
         }
 
         function sampleGeometric(p) {
-            // Guard against p <= 0 (which would require infinite trials to succeed) or invalid values
+            // Proteção contra p <= 0 (que exigiria tentativas infinitas) ou valores inválidos
             if (p < 0.01 || isNaN(p)) p = 0.01;
             if (p > 1) p = 1;
             return Math.floor(Math.log(1 - Math.random()) / Math.log(1 - p)) + 1;
@@ -173,11 +186,14 @@
         }
 
         /**
-         * 2. DATA GENERATION & BINNING MODULE
+         * 2. MÓDULO DE GERAÇÃO DE DADOS E AGRUPAMENTO
          */
         let allBinnedSamples = [];
         let globalChartConfig = { maxFrequency: 0 };
         let binnedAveragesData = [];
+        let binnedNormalData = [];
+        let currentMu = 0;
+        let currentSigma = 1;
 
         function getSanitizedValue(elementId, min, max, fallback) {
             const input = document.getElementById(elementId);
@@ -192,7 +208,7 @@
         function generateAllData() {
             const type = document.getElementById('distSelect').value;
             const N = getSanitizedValue('paramN', 1, 2000, 1000);
-            const K = getSanitizedValue('paramK', 1, 6000, 10); // Updated K limit to 6000
+            const K = getSanitizedValue('paramK', 1, 10000, 10); 
 
             let isDiscrete = true;
             const params = {};
@@ -219,12 +235,12 @@
                 params.b = bVal;
             } else if (type === 'geometric') {
                 let pVal = parseFloat(document.getElementById('geoP').value);
-                if (isNaN(pVal) || pVal < 0.01) pVal = 0.01; // Clamp p close to but above zero to prevent crash
+                if (isNaN(pVal) || pVal < 0.01) pVal = 0.01; // Travar p próximo de zero para evitar falhas de execução
                 if (pVal > 1) pVal = 1;
                 params.p = pVal;
             }
 
-            // Generate raw data and find global min/max for stable X-axis across all datasets
+            // Gerar dados brutos e encontrar os limites globais (mín/máx) para estabilizar o eixo X entre todos os conjuntos
             let rawSamples = [];
             let gMin = Infinity;
             let gMax = -Infinity;
@@ -248,7 +264,44 @@
             if (gMin === Infinity) gMin = 0;
             if (gMax === -Infinity) gMax = 0;
 
-            // Calculate and Bin Sample Averages
+            // Calcular a Média e Desvio Padrão Teóricos para a distribuição atual
+            if (type === 'binomial') {
+                currentMu = params.n * params.p;
+                currentSigma = Math.sqrt(params.n * params.p * (1 - params.p));
+            } else if (type === 'exponential') {
+                currentMu = 1 / params.lambda;
+                currentSigma = 1 / params.lambda;
+            } else if (type === 'uniform') {
+                currentMu = (params.a + params.b) / 2;
+                // Desvio padrão matemático para uniforme discreta
+                currentSigma = Math.sqrt((Math.pow(params.b - params.a + 1, 2) - 1) / 12);
+            } else if (type === 'geometric') {
+                currentMu = 1 / params.p;
+                currentSigma = Math.sqrt(1 - params.p) / params.p;
+            }
+
+            // Gerar os dados (barras) para a Curva Normal Teórica
+            binnedNormalData = [];
+            if (currentSigma === 0) {
+                binnedNormalData.push({ label: currentMu.toFixed(2), value: 1, color: 'hsl(210, 40%, 55%)' });
+            } else {
+                let binCountNormal = 40; // Maior número de barras para emular uma curva suave
+                let minX = currentMu - 3.5 * currentSigma;
+                let maxX = currentMu + 3.5 * currentSigma;
+                let step = (maxX - minX) / binCountNormal;
+
+                for (let i = 0; i < binCountNormal; i++) {
+                    let x = minX + i * step + step / 2;
+                    let pdf = (1 / (currentSigma * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((x - currentMu) / currentSigma, 2));
+                    binnedNormalData.push({
+                        label: x.toFixed(1),
+                        value: pdf,
+                        color: 'hsl(210, 40%, 55%)' // Azul Aço Suave
+                    });
+                }
+            }
+
+            // Calcular e agrupar as médias amostrais
             let sampleAverages = rawSamples.map(sample => {
                 let sum = sample.reduce((a, b) => a + b, 0);
                 return sample.length > 0 ? sum / sample.length : 0;
@@ -260,7 +313,7 @@
                 let maxAvg = Math.max(...sampleAverages);
                 
                 if (minAvg === maxAvg) {
-                    binnedAveragesData.push({ label: minAvg.toFixed(2), value: K, color: 'hsl(280, 70%, 65%)' });
+                    binnedAveragesData.push({ label: minAvg.toFixed(2), value: K, color: 'hsl(140, 30%, 50%)' });
                 } else {
                     let binCount = 20;
                     let binWidth = (maxAvg - minAvg) / binCount;
@@ -278,13 +331,13 @@
                         binnedAveragesData.push({
                             label: binStart.toFixed(2),
                             value: counts[i],
-                            color: 'hsl(280, 70%, 65%)' // Distinct Purple hue for the averages chart
+                            color: 'hsl(140, 30%, 48%)' // Tom sálvia/oliva para diferenciar as médias das amostras
                         });
                     }
                 }
             }
 
-            // Pre-bin all datasets to find global max frequency for stable Y-axis
+            // Agrupar previamente todas as amostras para definir a frequência máxima de escala do eixo Y
             allBinnedSamples = [];
             let maxFreq = 0;
 
@@ -301,13 +354,14 @@
                     rawSamples[k].forEach(s => counts[s]++);
 
                     for (let i = gMin; i <= gMax; i++) {
-                        let hue = 220 + ((i - gMin) / (gMax - gMin || 1) * 40);
+                        // Gradiente de tons de terracota/argila terrosa
+                        let hue = 15 + ((i - gMin) / (gMax - gMin || 1) * 20); 
                         let freq = counts[i];
                         if (freq > maxFreq) maxFreq = freq;
                         bins.push({
                             label: i.toString(),
                             value: freq,
-                            color: `hsl(${hue}, 80%, 65%)`
+                            color: `hsl(${hue}, 45%, 52%)`
                         });
                     }
                 } else {
@@ -329,13 +383,14 @@
 
                     for (let i = 0; i < binCount; i++) {
                         let binStart = i * binWidth;
-                        let hue = 220 + ((i / binCount) * 40);
+                        // Gradiente de tons de terracota/argila terrosa
+                        let hue = 15 + ((i / binCount) * 20);
                         let freq = counts[i];
                         if (freq > maxFreq) maxFreq = freq;
                         bins.push({
                             label: binStart.toFixed(1),
                             value: freq,
-                            color: `hsl(${hue}, 80%, 65%)`
+                            color: `hsl(${hue}, 45%, 52%)`
                         });
                     }
                 }
@@ -344,7 +399,7 @@
 
             globalChartConfig.maxFrequency = maxFreq;
 
-            // Update Slider UI limits
+            // Atualizar limites do Slider na Interface
             const slider = document.getElementById('sampleIndexSlider');
             const label = document.getElementById('sampleIndexLabel');
             slider.max = K;
@@ -355,7 +410,7 @@
         }
 
         /**
-         * 3. CANVAS & CHART RENDERING MODULE
+         * 3. MÓDULO DE RENDERIZAÇÃO E DESENHO EM CANVAS
          */
         function resizeCanvas(canvasId) {
             const canvas = document.getElementById(canvasId);
@@ -379,8 +434,8 @@
             ctx.clearRect(0, 0, width, height);
 
             ctx.beginPath();
-            ctx.strokeStyle = '#d1d5db';
-            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#d9d2c2'; // Linha de eixo suave e quente
+            ctx.lineWidth = 1.5;
             ctx.moveTo(padding, 20);
             ctx.lineTo(padding, height - padding);
             ctx.lineTo(width - 20, height - padding);
@@ -405,32 +460,37 @@
 
                 ctx.fillStyle = item.color;
                 ctx.beginPath();
-                ctx.roundRect(x, y, barWidth, barHeight, [2, 2, 0, 0]);
+                ctx.roundRect(x, y, barWidth, barHeight, [1, 1, 0, 0]);
                 ctx.fill();
 
                 if (data.length <= 30) {
-                    ctx.fillStyle = '#6b7280';
-                    ctx.font = '10px sans-serif';
-                    ctx.fillText(item.value, x + (barWidth / 2), y - 5);
+                    ctx.fillStyle = '#6b6455';
+                    ctx.font = '10px monospace';
+                    // Renderiza números quebra de página de forma limpa caso seja um valor não inteiro
+                    let valText = Number.isInteger(item.value) ? item.value : item.value.toFixed(2);
+                    ctx.fillText(valText, x + (barWidth / 2), y - 5);
                 }
 
                 const skipFactor = Math.ceil(data.length / 25); 
                 if (index % skipFactor === 0) {
-                    ctx.fillStyle = '#4b5563';
-                    ctx.font = '11px sans-serif';
+                    ctx.fillStyle = '#575247';
+                    ctx.font = '10px monospace';
                     ctx.fillText(item.label, x + (barWidth / 2), height - padding + 18);
                 }
             });
             
-            ctx.fillStyle = '#6b7280';
-            ctx.font = '11px sans-serif';
+            ctx.fillStyle = '#7a7263';
+            ctx.font = '10px monospace';
             ctx.textAlign = 'right';
-            ctx.fillText(maxValue, padding - 10, 30);
+            
+            // Formatando o limite do eixo Y para prevenir transbordo de decimais complexos da PDF Normal
+            let displayMax = Number.isInteger(maxValue) ? maxValue : maxValue.toFixed(3);
+            ctx.fillText(displayMax, padding - 10, 24);
             ctx.fillText("0", padding - 10, height - padding);
         }
 
         /**
-         * 4. UI CONTROLLER, DEBOUNCING & INITIALIZATION
+         * 4. CONTROLADOR DA INTERFACE, EVENTOS E INICIALIZAÇÃO
          */
         function renderCurrentSample() {
             const slider = document.getElementById('sampleIndexSlider');
@@ -442,24 +502,32 @@
             resizeCanvas('myChart');
             renderChart('myChart', data, globalChartConfig.maxFrequency);
 
-            // Render Averages Chart
-            const avgContainer = document.getElementById('averagesChartContainer');
+            // Renderizar Gráficos Inferiores
+            const bottomContainer = document.getElementById('bottomChartsContainer');
             const kCountLabel = document.getElementById('kCountLabel');
             const K = parseInt(document.getElementById('paramK').value) || 10;
 
             if (K > 1) {
-                avgContainer.classList.remove('hidden');
-                avgContainer.classList.add('flex');
+                bottomContainer.classList.remove('hidden');
+                bottomContainer.classList.add('grid');
                 if (kCountLabel) kCountLabel.innerText = K;
+
+                // 1. Gráfico de Médias Amostrais
                 resizeCanvas('averagesChart');
-                renderChart('averagesChart', binnedAveragesData, null); // null allows the averages chart to auto-scale its Y axis
+                renderChart('averagesChart', binnedAveragesData, null); 
+
+                // 2. Gráfico da Distribuição Normal
+                document.getElementById('muLabel').innerText = currentMu.toFixed(2);
+                document.getElementById('sigmaLabel').innerText = currentSigma.toFixed(2);
+                resizeCanvas('normalChart');
+                renderChart('normalChart', binnedNormalData, null);
             } else {
-                avgContainer.classList.add('hidden');
-                avgContainer.classList.remove('flex');
+                bottomContainer.classList.add('hidden');
+                bottomContainer.classList.remove('grid');
             }
         }
 
-        // Debounce pipeline to isolate DOM-heavy generation from text selection events
+        // Pipeline de atraso (debouncing) para isolar eventos de digitação de processos pesados do DOM
         let generationTimeout = null;
         function queueDataGeneration(delay = 150) {
             if (generationTimeout) {
@@ -481,19 +549,19 @@
             distSelect.addEventListener('change', (e) => {
                 paramGroups.forEach(group => group.classList.remove('active'));
                 document.getElementById(`params-${e.target.value}`).classList.add('active');
-                generateAllData(); // Dropdowns don't have text selection issues, can run instantly
+                generateAllData(); 
             });
 
             document.getElementById('regenerateBtn').addEventListener('click', () => {
-                generateAllData(); // Clicks run instantly
+                generateAllData(); 
             });
 
             slider.addEventListener('input', (e) => {
                 document.getElementById('sampleIndexLabel').innerText = e.target.value;
-                renderCurrentSample(); // Slider movement renders cached data instantly (very cheap)
+                renderCurrentSample(); 
             });
 
-            // Automatic Clamping Handler for integers
+            // Tratador de limites automáticos para inteiros
             const setupAutoClamp = (el, min, max) => {
                 el.addEventListener('change', (e) => {
                     let val = parseInt(e.target.value);
@@ -503,7 +571,7 @@
                 });
             };
 
-            // Automatic Clamping Handler for floats
+            // Tratador de limites automáticos para números decimais
             const setupAutoClampFloat = (el, min, max) => {
                 el.addEventListener('change', (e) => {
                     let val = parseFloat(e.target.value);
@@ -514,17 +582,17 @@
             };
 
             setupAutoClamp(paramN, 1, 2000);
-            setupAutoClamp(paramK, 1, 6000); // Updated clamp to 6000
+            setupAutoClamp(paramK, 1, 10000); 
             setupAutoClamp(binN, 1, 2000);
             setupAutoClampFloat(document.getElementById('geoP'), 0.01, 1);
             setupAutoClampFloat(document.getElementById('binP'), 0, 1);
             setupAutoClampFloat(document.getElementById('expLambda'), 0.1, 10);
 
-            // Listen for key inputs and update asynchronously using the debounced pipeline
+            // Escutar entradas e atualizar de forma assíncrona usando o pipeline controlado (debounce)
             document.querySelectorAll('input').forEach(input => {
                 if (input.id !== 'sampleIndexSlider') {
                     input.addEventListener('input', () => {
-                        queueDataGeneration(150); // 150ms debounce
+                        queueDataGeneration(150); 
                     });
                 }
             });
